@@ -1,15 +1,13 @@
 #!/usr/bin/env python
+import torch
+from torch.utils.data import TensorDataset
 
 import tensorflow as tf
 import tensorflow_datasets as tfds
-from tensorflow.lite.experimental.microfrontend.python.ops import audio_microfrontend_op as frontend_op
-from tensorflow import keras
-from tensorflow.keras import layers
 from tensorflow.python.platform import gfile
 
 import functools
 
-import matplotlib.pyplot as plt
 import numpy as np
 import os, pickle
 
@@ -302,11 +300,48 @@ def get_training_data(Flags, get_waves=False, val_cal_subset=False):
   return ds_train, ds_test, ds_val
 
 
+def get_dataset(data_tf, save_path):
+
+  # If the file exists, print a warning or informative message
+  if os.path.exists(save_path):
+    print(f"The file '{save_path}' already exists. Skipping save.")
+    torch_dataset = torch.load(save_path, weights_only=False)
+  else:
+    data_list = []
+    label_list = []
+    numpy_iterator = data_tf.as_numpy_iterator()
+
+    for data_batch, label_batch in numpy_iterator:
+        data_list.append(torch.from_numpy(data_batch.copy()).float())
+        label_list.append(torch.from_numpy(label_batch.copy()).long())
+
+    # Concatenate all batches
+    X = torch.cat(data_list, dim=0)    # All data
+    Y = torch.cat(label_list, dim=0)   # All labels
+
+    # Create the final PyTorch Dataset
+    torch_dataset = TensorDataset(X, Y)
+
+    # Save the entire Dataset object
+    torch.save(torch_dataset, save_path)
+
+  return torch_dataset
+
 if __name__ == '__main__':
   Flags, unparsed = kws_util.parse_command()
   ds_train, ds_test, ds_val = get_training_data(Flags)
 
-  for dat in ds_train.take(1):
-    print("One element from the training set has shape:")
-    print(f"Input tensor shape: {dat[0].shape}")
-    print(f"Label shape: {dat[1].shape}")
+  data_save_path = os.path.join(Flags.data_dir, 'torch_datasets')
+  if not os.path.exists(data_save_path):
+    os.makedirs(data_save_path)
+
+  ds_train_torch = get_dataset(ds_train, os.path.join(data_save_path, 'train_dataset.pt'))
+  ds_test_torch = get_dataset(ds_test, os.path.join(data_save_path, 'test_dataset.pt'))
+  ds_val_torch = get_dataset(ds_val, os.path.join(data_save_path, 'val_dataset.pt'))
+
+  print("One element from the training set has shape:")
+  data_sample, label_sample = ds_train_torch[0]
+  print(f"Input tensor shape: {data_sample.shape}")
+  print(f"Label shape: {label_sample.shape}")
+
+  del ds_train, ds_test, ds_val # free up memory, a bug in tf <2.15
