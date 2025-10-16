@@ -10,7 +10,7 @@ def parse_command():
   parser.add_argument(
       '--data_dir',
       type=str,
-      default=os.path.join(os.getenv('HOME'), 'data'),
+      default=os.path.join(os.getenv('HOME'), 'data_kws'),
       help="""\
       Where to download the speech training data to. Or where it is already saved.
       """)
@@ -146,7 +146,7 @@ def parse_command():
       help='Path to load pretrained model for evaluation or starting point for training')
   parser.add_argument(
       '--tfl_file_name',
-      default='trained_models/kws_model.tflite',
+      default='/home/ayca/projects/BENCHMARKING/tiny/benchmark/training/keyword_spotting/trained_models/kws_ref_model.tflite',
       help='File name to which the TF Lite model will be saved (quantize.py) or loaded (eval_quantized_model)')
   parser.add_argument(
       '--learning_rate',
