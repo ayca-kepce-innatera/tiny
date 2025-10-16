@@ -1,4 +1,6 @@
-# MLPerf™ Tiny Deep Learning Benchmarks for Embedded Devices
+This repository is used to get the data in the same format with the benchmarking task for our own implementation. 
+
+### MLPerf™ Tiny Deep Learning Benchmarks for Embedded Devices
 
 The goal of MLPerf Tiny is to provide a representative set of deep neural nets
 and benchmarking code to compare performance between embedded devices. Embedded
