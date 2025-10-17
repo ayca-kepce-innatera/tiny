@@ -1,18 +1,9 @@
 #!/usr/bin/env python
 
-import tensorflow as tf
-import tensorflow_datasets as tfds
-from tensorflow.lite.experimental.microfrontend.python.ops import audio_microfrontend_op as frontend_op
-from tensorflow import keras
-from tensorflow.keras import layers
-
 import matplotlib.pyplot as plt
 import numpy as np
 
-from tensorflow.keras.models import Model
-from tensorflow.keras.layers import Input, Dense, Activation, Flatten, BatchNormalization, Dropout, Reshape
-from tensorflow.keras.layers import Conv2D, DepthwiseConv2D, AveragePooling2D, GlobalAveragePooling2D
-from tensorflow.keras.regularizers import l2
+
 
 def prepare_model_settings(label_count, args):
   """Calculates common settings needed for all models.
@@ -60,6 +51,16 @@ def prepare_model_settings(label_count, args):
 
 
 def get_model(args):
+  import tensorflow as tf
+  import tensorflow_datasets as tfds
+  from tensorflow.lite.experimental.microfrontend.python.ops import audio_microfrontend_op as frontend_op
+  from tensorflow import keras
+  from tensorflow.keras import layers
+  from tensorflow.keras.models import Model
+  from tensorflow.keras.layers import Input, Dense, Activation, Flatten, BatchNormalization, Dropout, Reshape
+  from tensorflow.keras.layers import Conv2D, DepthwiseConv2D, AveragePooling2D, GlobalAveragePooling2D
+  from tensorflow.keras.regularizers import l2
+  
   model_name = args.model_architecture
 
   label_count=12

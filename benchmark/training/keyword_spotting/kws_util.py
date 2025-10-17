@@ -2,8 +2,6 @@ import os
 import argparse
 import matplotlib.pyplot as plt
 import math
-import tensorflow as tf
-from tensorflow import keras
 
 def parse_command():
   parser = argparse.ArgumentParser()
@@ -208,6 +206,8 @@ def step_function_wrapper(batch_size):
     return step_function
 
 def get_callbacks(args):
+    from tensorflow import keras
+
     lr_sched_name = args.lr_sched_name
     batch_size = args.batch_size
     initial_lr = args.learning_rate
